@@ -1,0 +1,25 @@
+version: 0.2
+
+phases:
+  install:
+    runtime-versions:
+      java: corretto17
+    commands:
+      - mkdir -p /opt/android-sdk/cmdline-tools
+      - wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O /tmp/tools.zip
+      - unzip -q /tmp/tools.zip -d /opt/android-sdk/cmdline-tools
+      - mv /opt/android-sdk/cmdline-tools/cmdline-tools /opt/android-sdk/cmdline-tools/latest
+      - export ANDROID_HOME=/opt/android-sdk
+      - yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null
+      - $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+      - wget -q https://services.gradle.org/distributions/gradle-8.9-bin.zip -O /tmp/gradle.zip
+      - unzip -q /tmp/gradle.zip -d /opt/gradle
+  build:
+    commands:
+      - export ANDROID_HOME=/opt/android-sdk
+      - /opt/gradle/gradle-8.9/bin/gradle assembleDebug
+
+artifacts:
+  files:
+    - app/build/outputs/apk/debug/app-debug.apk
+  discard-paths: yes

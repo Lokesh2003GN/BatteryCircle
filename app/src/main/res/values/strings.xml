@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">Battery Circle</string>
+    <string name="widget_name">Battery Circle</string>
+    <string name="widget_description">Minimalist circular battery percentage ring</string>
+    <string name="subtitle">Minimalist AMOLED Battery Widget</string>
+    <string name="add_widget_button">Add Widget to Home Screen</string>
+    <string name="how_to_title">Manual Setup</string>
+    <string name="how_to_steps">1. Touch and hold an empty space on your home screen.\n2. Tap Widgets from the menu.\n3. Scroll to Battery Circle and drag the widget onto your home screen.\n4. Resize the widget edges to fit your layout.</string>
+    <string name="notification_channel_name">Battery Widget Sync</string>
+    <string name="notification_channel_desc">Keeps the home screen battery ring updated</string>
+    <string name="notification_text">Keeping Battery Circle widget in sync</string>
+</resources>
