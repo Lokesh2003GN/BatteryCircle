@@ -10,31 +10,32 @@
         android:layout_height="wrap_content"
         android:gravity="center_horizontal"
         android:orientation="vertical"
-        android:padding="28dp">
+        android:padding="24dp">
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="12dp"
             android:fontFamily="sans-serif-medium"
             android:text="@string/app_name"
             android:textColor="#FFFFFF"
             android:textSize="26sp" />
 
         <TextView
+            android:id="@+id/tv_mood_status"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:text="@string/subtitle"
-            android:textColor="#8E8E93"
-            android:textSize="14sp" />
+            android:textColor="#00E676"
+            android:textSize="15sp" />
 
         <ImageView
             android:id="@+id/iv_live_preview"
-            android:layout_width="160dp"
-            android:layout_height="160dp"
-            android:layout_marginTop="32dp"
-            android:layout_marginBottom="32dp"
+            android:layout_width="180dp"
+            android:layout_height="180dp"
+            android:layout_marginTop="24dp"
+            android:layout_marginBottom="20dp"
             android:contentDescription="@string/widget_name" />
 
         <Button
@@ -51,28 +52,39 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="28dp"
+            android:layout_marginTop="24dp"
             android:background="@drawable/widget_background"
             android:orientation="vertical"
-            android:padding="20dp">
+            android:padding="16dp">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
                 android:fontFamily="sans-serif-medium"
-                android:text="@string/how_to_title"
+                android:text="Preview Moods"
                 android:textColor="#FFFFFF"
-                android:textSize="16sp" />
+                android:textSize="15sp" />
 
-            <TextView
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:lineSpacingExtra="6dp"
-                android:text="@string/how_to_steps"
-                android:textColor="#CCCCCC"
-                android:textSize="14sp" />
+                android:orientation="horizontal">
+                <Button android:id="@+id/btn_preview_live" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:layout_margin="2dp" android:text="Live" android:textAllCaps="false" android:textSize="12sp" android:backgroundTint="#222222" android:textColor="#FFFFFF" />
+                <Button android:id="@+id/btn_preview_charging" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:layout_margin="2dp" android:text="Charging" android:textAllCaps="false" android:textSize="12sp" android:backgroundTint="#004D40" android:textColor="#00E5FF" />
+                <Button android:id="@+id/btn_preview_95" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:layout_margin="2dp" android:text="95%" android:textAllCaps="false" android:textSize="12sp" android:backgroundTint="#1B5E20" android:textColor="#00E676" />
+                <Button android:id="@+id/btn_preview_80" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:layout_margin="2dp" android:text="80%" android:textAllCaps="false" android:textSize="12sp" android:backgroundTint="#1B5E20" android:textColor="#69F0AE" />
+            </LinearLayout>
 
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+                <Button android:id="@+id/btn_preview_55" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:layout_margin="2dp" android:text="55%" android:textAllCaps="false" android:textSize="12sp" android:backgroundTint="#3E2723" android:textColor="#FFD600" />
+                <Button android:id="@+id/btn_preview_30" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:layout_margin="2dp" android:text="30%" android:textAllCaps="false" android:textSize="12sp" android:backgroundTint="#4A2500" android:textColor="#FF9100" />
+                <Button android:id="@+id/btn_preview_15" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:layout_margin="2dp" android:text="15%" android:textAllCaps="false" android:textSize="12sp" android:backgroundTint="#4A0011" android:textColor="#FF1744" />
+                <Button android:id="@+id/btn_preview_5" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:layout_margin="2dp" android:text="5%" android:textAllCaps="false" android:textSize="12sp" android:backgroundTint="#310000" android:textColor="#D50000" />
+            </LinearLayout>
         </LinearLayout>
 
     </LinearLayout>

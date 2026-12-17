@@ -11,20 +11,39 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.Build
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
 import androidx.core.app.NotificationCompat
 
 class BatteryMonitorService : Service() {
 
-    private var lastReportedPercent = -1
+    private var lastState: BatteryState? = null
+    private var animFrame = 0
+    private val handler = Handler(Looper.getMainLooper())
+
+    private val chargingAnimator = object : Runnable {
+        override fun run() {
+            val state = BatteryUtils.getBatteryState(this@BatteryMonitorService)
+            if (state.isCharging) {
+                animFrame = (animFrame + 1) % 2
+                BatteryWidgetProvider.updateAllWidgets(this@BatteryMonitorService, animFrame)
+                handler.postDelayed(this, 1500L)
+            }
+        }
+    }
 
     private val batteryReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             if (intent.action == Intent.ACTION_BATTERY_CHANGED) {
-                val currentPercent = BatteryUtils.getBatteryPercentage(context)
-                if (currentPercent != lastReportedPercent) {
-                    lastReportedPercent = currentPercent
-                    BatteryWidgetProvider.updateAllWidgets(context)
+                val state = BatteryUtils.getBatteryState(context)
+                if (state != lastState) {
+                    lastState = state
+                    BatteryWidgetProvider.updateAllWidgets(context, animFrame)
+                    handler.removeCallbacks(chargingAnimator)
+                    if (state.isCharging) {
+                        handler.postDelayed(chargingAnimator, 1500L)
+                    }
                 }
             }
         }
@@ -43,11 +62,18 @@ class BatteryMonitorService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
-        BatteryWidgetProvider.updateAllWidgets(this)
+        val state = BatteryUtils.getBatteryState(this)
+        lastState = state
+        BatteryWidgetProvider.updateAllWidgets(this, animFrame)
+        handler.removeCallbacks(chargingAnimator)
+        if (state.isCharging) {
+            handler.postDelayed(chargingAnimator, 1500L)
+        }
         return START_STICKY
     }
 
     override fun onDestroy() {
+        handler.removeCallbacks(chargingAnimator)
         try {
             unregisterReceiver(batteryReceiver)
         } catch (_: IllegalArgumentException) {

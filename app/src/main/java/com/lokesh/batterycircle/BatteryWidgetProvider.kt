@@ -30,7 +30,7 @@ class BatteryWidgetProvider : AppWidgetProvider() {
     ) {
         startMonitorServiceIfNeeded(context)
         for (appWidgetId in appWidgetIds) {
-            updateAppWidget(context, appWidgetManager, appWidgetId)
+            updateAppWidget(context, appWidgetManager, appWidgetId, 0)
         }
     }
 
@@ -41,7 +41,7 @@ class BatteryWidgetProvider : AppWidgetProvider() {
         newOptions: Bundle
     ) {
         super.onAppWidgetOptionsChanged(context, appWidgetManager, appWidgetId, newOptions)
-        updateAppWidget(context, appWidgetManager, appWidgetId)
+        updateAppWidget(context, appWidgetManager, appWidgetId, 0)
     }
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -52,20 +52,20 @@ class BatteryWidgetProvider : AppWidgetProvider() {
             Intent.ACTION_BATTERY_LOW,
             Intent.ACTION_BATTERY_OKAY,
             Intent.ACTION_BOOT_COMPLETED -> {
-                updateAllWidgets(context)
+                updateAllWidgets(context, 0)
             }
         }
     }
 
     companion object {
-        fun updateAllWidgets(context: Context) {
+        fun updateAllWidgets(context: Context, animFrame: Int = 0) {
             val manager = AppWidgetManager.getInstance(context)
             val componentName = ComponentName(context, BatteryWidgetProvider::class.java)
             val ids = manager.getAppWidgetIds(componentName)
             if (ids.isNotEmpty()) {
                 startMonitorServiceIfNeeded(context)
                 for (id in ids) {
-                    updateAppWidget(context, manager, id)
+                    updateAppWidget(context, manager, id, animFrame)
                 }
             }
         }
@@ -73,7 +73,8 @@ class BatteryWidgetProvider : AppWidgetProvider() {
         fun updateAppWidget(
             context: Context,
             appWidgetManager: AppWidgetManager,
-            appWidgetId: Int
+            appWidgetId: Int,
+            animFrame: Int = 0
         ) {
             val options = appWidgetManager.getAppWidgetOptions(appWidgetId)
             val minWidthDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 110)
@@ -91,8 +92,14 @@ class BatteryWidgetProvider : AppWidgetProvider() {
                 metrics
             ).toInt()
 
-            val percentage = BatteryUtils.getBatteryPercentage(context)
-            val ringBitmap = BatteryRingRenderer.render(percentage, widthPx, heightPx)
+            val state = BatteryUtils.getBatteryState(context)
+            val ringBitmap = BatteryRingRenderer.render(
+                state.percentage,
+                state.isCharging,
+                widthPx,
+                heightPx,
+                animFrame
+            )
 
             val views = RemoteViews(context.packageName, R.layout.widget_battery_circle)
             views.setImageViewBitmap(R.id.iv_battery_ring, ringBitmap)
@@ -124,7 +131,6 @@ class BatteryWidgetProvider : AppWidgetProvider() {
                     context.startService(serviceIntent)
                 }
             } catch (_: Exception) {
-                // Fallback handled by power/boot broadcasts & WorkManager
             }
         }
     }
