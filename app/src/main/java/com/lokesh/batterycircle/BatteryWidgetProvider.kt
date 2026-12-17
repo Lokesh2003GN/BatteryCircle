@@ -8,7 +8,6 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
-import android.util.TypedValue
 import android.widget.RemoteViews
 
 class BatteryWidgetProvider : AppWidgetProvider() {
@@ -76,33 +75,34 @@ class BatteryWidgetProvider : AppWidgetProvider() {
             appWidgetId: Int,
             animFrame: Int = 0
         ) {
-            val options = appWidgetManager.getAppWidgetOptions(appWidgetId)
-            val minWidthDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 110)
-            val minHeightDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 110)
-
-            val metrics = context.resources.displayMetrics
-            val widthPx = TypedValue.applyDimension(
-                TypedValue.COMPLEX_UNIT_DIP,
-                minWidthDp.toFloat(),
-                metrics
-            ).toInt()
-            val heightPx = TypedValue.applyDimension(
-                TypedValue.COMPLEX_UNIT_DIP,
-                minHeightDp.toFloat(),
-                metrics
-            ).toInt()
-
             val state = BatteryUtils.getBatteryState(context)
-            val ringBitmap = BatteryRingRenderer.render(
-                state.percentage,
-                state.isCharging,
-                widthPx,
-                heightPx,
-                animFrame
-            )
+
+            val moodRes = when {
+                state.isCharging -> R.drawable.mood_charging
+                state.percentage > 90 -> R.drawable.mood_very_happy
+                state.percentage > 70 -> R.drawable.mood_happy
+                state.percentage > 40 -> R.drawable.mood_normal
+                state.percentage > 20 -> R.drawable.mood_tired
+                state.percentage > 10 -> R.drawable.mood_very_sad
+                else -> R.drawable.mood_dead
+            }
+
+            val textColor = when {
+                state.isCharging -> 0xFF00E5FF.toInt()
+                state.percentage > 90 -> 0xFF00E676.toInt()
+                state.percentage > 70 -> 0xFF69F0AE.toInt()
+                state.percentage > 40 -> 0xFFFFD600.toInt()
+                state.percentage > 20 -> 0xFFFF9100.toInt()
+                state.percentage > 10 -> 0xFFFF1744.toInt()
+                else -> 0xFFD50000.toInt()
+            }
 
             val views = RemoteViews(context.packageName, R.layout.widget_battery_circle)
-            views.setImageViewBitmap(R.id.iv_battery_ring, ringBitmap)
+            views.setImageViewResource(R.id.iv_battery_ring, moodRes)
+
+            val label = if (state.isCharging) "⚡ ${state.percentage}%" else "${state.percentage}%"
+            views.setTextViewText(R.id.tv_widget_percentage, label)
+            views.setTextColor(R.id.tv_widget_percentage, textColor)
 
             val launchIntent = Intent(context, MainActivity::class.java)
             val pendingIntent = PendingIntent.getActivity(
