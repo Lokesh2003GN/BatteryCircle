@@ -22,14 +22,14 @@ class BatteryMonitorService : Service() {
     private var animFrame = 0
     private val handler = Handler(Looper.getMainLooper())
 
-    private val chargingAnimator = object : Runnable {
+    private val frameAnimator = object : Runnable {
         override fun run() {
             val state = BatteryUtils.getBatteryState(this@BatteryMonitorService)
-            if (state.isCharging) {
-                animFrame = (animFrame + 1) % 2
-                BatteryWidgetProvider.updateAllWidgets(this@BatteryMonitorService, animFrame)
-                handler.postDelayed(this, 1500L)
-            }
+            animFrame = (animFrame + 1) % 8
+            BatteryWidgetProvider.updateAllWidgets(this@BatteryMonitorService, animFrame)
+            // 350ms when charging, 700ms when unplugged
+            val delay = if (state.isCharging) 350L else 700L
+            handler.postDelayed(this, delay)
         }
     }
 
@@ -40,10 +40,6 @@ class BatteryMonitorService : Service() {
                 if (state != lastState) {
                     lastState = state
                     BatteryWidgetProvider.updateAllWidgets(context, animFrame)
-                    handler.removeCallbacks(chargingAnimator)
-                    if (state.isCharging) {
-                        handler.postDelayed(chargingAnimator, 1500L)
-                    }
                 }
             }
         }
@@ -65,15 +61,13 @@ class BatteryMonitorService : Service() {
         val state = BatteryUtils.getBatteryState(this)
         lastState = state
         BatteryWidgetProvider.updateAllWidgets(this, animFrame)
-        handler.removeCallbacks(chargingAnimator)
-        if (state.isCharging) {
-            handler.postDelayed(chargingAnimator, 1500L)
-        }
+        handler.removeCallbacks(frameAnimator)
+        handler.postDelayed(frameAnimator, 400L)
         return START_STICKY
     }
 
     override fun onDestroy() {
-        handler.removeCallbacks(chargingAnimator)
+        handler.removeCallbacks(frameAnimator)
         try {
             unregisterReceiver(batteryReceiver)
         } catch (_: IllegalArgumentException) {

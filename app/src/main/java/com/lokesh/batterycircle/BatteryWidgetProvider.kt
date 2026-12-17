@@ -6,6 +6,9 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Movie
 import android.os.Build
 import android.os.Bundle
 import android.widget.RemoteViews
@@ -57,6 +60,45 @@ class BatteryWidgetProvider : AppWidgetProvider() {
     }
 
     companion object {
+        private var cachedResId = -1
+        private var cachedFrames: List<Bitmap> = emptyList()
+
+        private fun getGifFrames(context: Context, resId: Int): List<Bitmap> {
+            if (cachedResId == resId && cachedFrames.isNotEmpty()) return cachedFrames
+            val frames = mutableListOf<Bitmap>()
+            try {
+                context.resources.openRawResource(resId).use { stream ->
+                    @Suppress("DEPRECATION")
+                    val movie = Movie.decodeStream(stream) ?: return emptyList()
+                    val w = movie.width().coerceAtLeast(1)
+                    val h = movie.height().coerceAtLeast(1)
+                    val duration = movie.duration().coerceAtLeast(1000)
+
+                    // Scale down to keep RemoteViews memory light & smooth
+                    val scale = 280f / maxOf(w, h).toFloat()
+                    val outW = (w * scale).toInt().coerceAtLeast(100)
+                    val outH = (h * scale).toInt().coerceAtLeast(100)
+
+                    // Extract up to 8 evenly spaced frames for smooth looping
+                    val count = 8
+                    for (i in 0 until count) {
+                        val timeMs = (i * duration) / count
+                        movie.setTime(timeMs)
+                        val bmp = Bitmap.createBitmap(outW, outH, Bitmap.Config.ARGB_8888)
+                        val canvas = Canvas(bmp)
+                        canvas.scale(outW.toFloat() / w, outH.toFloat() / h)
+                        movie.draw(canvas, 0f, 0f)
+                        frames.add(bmp)
+                    }
+                }
+                cachedResId = resId
+                cachedFrames = frames
+            } catch (_: Exception) {
+                return emptyList()
+            }
+            return frames
+        }
+
         fun updateAllWidgets(context: Context, animFrame: Int = 0) {
             val manager = AppWidgetManager.getInstance(context)
             val componentName = ComponentName(context, BatteryWidgetProvider::class.java)
@@ -98,7 +140,14 @@ class BatteryWidgetProvider : AppWidgetProvider() {
             }
 
             val views = RemoteViews(context.packageName, R.layout.widget_battery_circle)
-            views.setImageViewResource(R.id.iv_battery_ring, moodRes)
+
+            val frames = getGifFrames(context, moodRes)
+            if (frames.isNotEmpty()) {
+                val bmp = frames[animFrame % frames.size]
+                views.setImageViewBitmap(R.id.iv_battery_ring, bmp)
+            } else {
+                views.setImageViewResource(R.id.iv_battery_ring, moodRes)
+            }
 
             val label = if (state.isCharging) "⚡ ${state.percentage}%" else "${state.percentage}%"
             views.setTextViewText(R.id.tv_widget_percentage, label)
