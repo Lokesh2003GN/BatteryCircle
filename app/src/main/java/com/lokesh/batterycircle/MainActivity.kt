@@ -2,6 +2,8 @@ package com.lokesh.batterycircle
 
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
+import android.graphics.ImageDecoder
+import android.graphics.drawable.AnimatedImageDrawable
 import android.os.Build
 import android.os.Bundle
 import android.view.View
@@ -62,7 +64,32 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showPreview(percentage: Int, isCharging: Boolean) {
-        previewImage.setImageBitmap(BatteryRingRenderer.render(percentage, isCharging, 480, 480, 0))
-        moodStatusText.text = BatteryRingRenderer.getMoodLabel(percentage, isCharging)
+        val gifRes = when {
+            isCharging -> R.drawable.mood_charging
+            percentage > 90 -> R.drawable.mood_very_happy
+            percentage > 70 -> R.drawable.mood_happy
+            percentage > 40 -> R.drawable.mood_normal
+            percentage > 20 -> R.drawable.mood_tired
+            percentage > 10 -> R.drawable.mood_very_sad
+            else -> R.drawable.mood_dead
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            try {
+                val source = ImageDecoder.createSource(resources, gifRes)
+                val drawable = ImageDecoder.decodeDrawable(source)
+                previewImage.setImageDrawable(drawable)
+                if (drawable is AnimatedImageDrawable) {
+                    drawable.repeatCount = AnimatedImageDrawable.REPEAT_INFINITE
+                    drawable.start()
+                }
+            } catch (e: Exception) {
+                previewImage.setImageResource(gifRes)
+            }
+        } else {
+            previewImage.setImageResource(gifRes)
+        }
+
+        moodStatusText.text = "$percentage% — ${BatteryRingRenderer.getMoodLabel(percentage, isCharging)}"
     }
 }
